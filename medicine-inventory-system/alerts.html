@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Alerts | PharmaStock</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="app-body">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2v20M2 12h20" stroke-linecap="round"></path>
+          <rect x="4" y="4" width="16" height="16" rx="4"></rect>
+        </svg>
+        <div>
+          <span class="brand-name">PharmaStock</span>
+          <span class="brand-sub">Medicine Inventory</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <a href="dashboard.html" class="nav-item"><span class="nav-label">Dashboard</span></a>
+        <a href="inventory.html" class="nav-item"><span class="nav-label">Medicine Inventory</span></a>
+        <a href="stock.html" class="nav-item"><span class="nav-label">Stock In / Out</span></a>
+        <a href="alerts.html" class="nav-item active"><span class="nav-label">Smart Alerts</span><span class="nav-badge" id="sidebarAlertCount">0</span></a>
+        <a href="suppliers.html" class="nav-item"><span class="nav-label">Suppliers &amp; Destinations</span></a>
+        <a href="reports.html" class="nav-item"><span class="nav-label">Admin Reports</span><span class="admin-tag">Admin</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div class="user-meta">
+            <strong id="userDisplayName">User</strong>
+            <span id="userRoleLabel">Role</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline-light btn-sm btn-block" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+          <div>
+            <h1 class="page-title">Smart Alerts</h1>
+            <p class="page-subtitle">Proactive low-stock, stock-out, and expiry warnings</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <form class="search-box" id="globalSearchForm">
+            <input type="search" id="globalSearch" placeholder="Search medicines, batches...">
+          </form>
+          <a href="alerts.html" class="icon-btn" aria-label="View smart alerts">
+            <svg class="bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="bell-badge" id="bellAlertCount">0</span>
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetDemoBtn">Reset Demo</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div class="kpi-grid kpi-grid-three">
+          <article class="kpi-card kpi-amber">
+            <span class="kpi-label">Low Stock Items</span>
+            <strong class="kpi-value" id="alertKpiLow">0</strong>
+            <span class="kpi-sub">At or below minimum threshold</span>
+          </article>
+          <article class="kpi-card kpi-red">
+            <span class="kpi-label">Out of Stock</span>
+            <strong class="kpi-value" id="alertKpiOut">0</strong>
+            <span class="kpi-sub">Immediate restock needed</span>
+          </article>
+          <article class="kpi-card kpi-teal">
+            <span class="kpi-label">Expiring / Expired</span>
+            <strong class="kpi-value" id="alertKpiExpiry">0</strong>
+            <span class="kpi-sub">Within 90 days or past expiry</span>
+          </article>
+        </div>
+
+        <div class="alerts-grid">
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2>Low Stock &amp; Stock-Out Warnings</h2>
+                <p>Medicines at or below their minimum reorder threshold</p>
+              </div>
+              <span class="badge badge-warning" id="lowAlertCountBadge">0 items</span>
+            </div>
+            <div class="alert-list" id="lowStockAlertsList"></div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2>Expiry &amp; Near-Expiry Warnings</h2>
+                <p>Batches expired or expiring within the next 90 days</p>
+              </div>
+              <span class="badge badge-danger" id="expiryAlertCountBadge">0 items</span>
+            </div>
+            <div class="alert-list" id="expiryAlertsList"></div>
+          </article>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/alerts.js"></script>
+</body>
+</html>

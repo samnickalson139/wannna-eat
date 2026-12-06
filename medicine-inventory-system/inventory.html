@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Inventory | PharmaStock</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="app-body">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2v20M2 12h20" stroke-linecap="round"></path>
+          <rect x="4" y="4" width="16" height="16" rx="4"></rect>
+        </svg>
+        <div>
+          <span class="brand-name">PharmaStock</span>
+          <span class="brand-sub">Medicine Inventory</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <a href="dashboard.html" class="nav-item"><span class="nav-label">Dashboard</span></a>
+        <a href="inventory.html" class="nav-item active"><span class="nav-label">Medicine Inventory</span></a>
+        <a href="stock.html" class="nav-item"><span class="nav-label">Stock In / Out</span></a>
+        <a href="alerts.html" class="nav-item"><span class="nav-label">Smart Alerts</span><span class="nav-badge" id="sidebarAlertCount">0</span></a>
+        <a href="suppliers.html" class="nav-item"><span class="nav-label">Suppliers &amp; Destinations</span></a>
+        <a href="reports.html" class="nav-item"><span class="nav-label">Admin Reports</span><span class="admin-tag">Admin</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div class="user-meta">
+            <strong id="userDisplayName">User</strong>
+            <span id="userRoleLabel">Role</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline-light btn-sm btn-block" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+          <div>
+            <h1 class="page-title">Medicine Inventory</h1>
+            <p class="page-subtitle">Search, filter, add medicines, and manage batch pricing</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <form class="search-box" id="globalSearchForm">
+            <input type="search" id="globalSearch" placeholder="Search medicines, batches...">
+          </form>
+          <a href="alerts.html" class="icon-btn" aria-label="View smart alerts">
+            <svg class="bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="bell-badge" id="bellAlertCount">0</span>
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetDemoBtn">Reset Demo</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <article class="panel-card">
+          <div class="panel-header wrap-header">
+            <div class="filter-pills" id="inventoryFilterPills">
+              <button type="button" class="pill active" data-filter="all">All Items</button>
+              <button type="button" class="pill" data-filter="in-stock">In Stock</button>
+              <button type="button" class="pill" data-filter="low">Low Stock</button>
+              <button type="button" class="pill" data-filter="out">Out of Stock</button>
+              <button type="button" class="pill" data-filter="expiring">Expiring / Expired</button>
+            </div>
+            <div class="header-actions">
+              <input type="search" id="inventorySearch" class="inline-search" placeholder="Filter by name, batch, ID...">
+              <button type="button" class="btn btn-primary btn-sm" id="addMedicineBtn">+ Add Medicine</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Medicine Name</th>
+                  <th>Batch No.</th>
+                  <th>Category</th>
+                  <th>Stock Level</th>
+                  <th>Unit Price (&#8377;)</th>
+                  <th>Expiry Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="medicineModal" role="dialog" aria-modal="true" aria-labelledby="medicineModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="medicineModalTitle">Add New Medicine</h2>
+        <button type="button" class="modal-close" id="closeMedicineModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="medicineForm" class="stacked-form">
+        <input type="hidden" id="medEditId">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="medName">Medicine Name</label>
+            <input type="text" id="medName" placeholder="e.g. Paracetamol 500mg" required>
+          </div>
+          <div class="form-group">
+            <label for="medBatch">Batch Number</label>
+            <input type="text" id="medBatch" placeholder="e.g. B2026-104" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="medCategory">Category</label>
+            <select id="medCategory" required>
+              <option value="Analgesic">Analgesic</option>
+              <option value="Antibiotic">Antibiotic</option>
+              <option value="Antidiabetic">Antidiabetic</option>
+              <option value="Cardiovascular">Cardiovascular</option>
+              <option value="Gastrointestinal">Gastrointestinal</option>
+              <option value="Vitamin & Supplement">Vitamin &amp; Supplement</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="medExpiry">Expiry Date</label>
+            <input type="date" id="medExpiry" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="medPrice">Unit Price (&#8377;)</label>
+            <input type="number" id="medPrice" min="0.5" step="0.5" placeholder="e.g. 24.00" required>
+          </div>
+          <div class="form-group">
+            <label for="medQty">Current Quantity</label>
+            <input type="number" id="medQty" min="0" placeholder="e.g. 150" required>
+          </div>
+          <div class="form-group">
+            <label for="medMinStock">Min Alert Level</label>
+            <input type="number" id="medMinStock" min="1" value="30" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelMedicineModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/inventory.js"></script>
+</body>
+</html>
