@@ -3,63 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In | PharmaStock</title>
+  <title>PharmaStock — Login</title>
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/login.css">
 </head>
 <body class="login-body">
-  <main class="login-center">
-    <section class="login-card">
+
+  <div class="login-center">
+    <div class="login-card">
       <div class="login-brand">
-        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M12 2v20M2 12h20" stroke-linecap="round"></path>
-          <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-        </svg>
+        <div class="brand-icon">&#9769;</div>
         <div>
           <h1 class="login-brand-name">PharmaStock</h1>
-          <p class="login-brand-sub">Medicine Inventory Login</p>
+          <p class="login-brand-sub">Medicine Inventory System</p>
         </div>
       </div>
 
-      <div class="role-switcher" role="tablist" aria-label="Select user role">
-        <button type="button" class="role-btn active" data-role="Admin" id="roleAdminBtn">System Admin</button>
-        <button type="button" class="role-btn" data-role="Staff" id="roleStaffBtn">Pharmacy Staff</button>
+      <div class="role-switcher">
+        <button type="button" id="roleAdminBtn" class="role-btn active">System Admin</button>
+        <button type="button" id="roleStaffBtn" class="role-btn">Pharmacy Staff</button>
       </div>
 
-      <div id="loginError" class="alert-box alert-error hidden" role="alert"></div>
+      <div id="loginError" class="alert-box alert-error hidden"></div>
 
-      <form id="loginForm" class="login-form" novalidate>
+      <form id="loginForm" class="login-form">
         <div class="form-group">
           <label for="username">Username</label>
-          <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
+          <input type="text" id="username" placeholder="Enter username" required>
         </div>
-
         <div class="form-group">
           <label for="password">Password</label>
           <div class="password-wrap">
-            <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-            <button type="button" id="togglePassword" class="toggle-pwd-btn" aria-label="Show password">Show</button>
+            <input type="password" id="password" placeholder="Enter password" required>
+            <button type="button" id="togglePassword" class="toggle-pwd-btn">Show</button>
           </div>
         </div>
-
         <button type="submit" class="btn btn-primary btn-block">Sign In</button>
       </form>
 
       <div class="demo-box">
         <p class="demo-title">Quick Demo Login</p>
         <div class="demo-grid">
-          <button type="button" class="demo-chip" id="fillAdminBtn">
-            <strong>System Admin</strong>
+          <button type="button" id="fillAdminBtn" class="demo-chip">
+            <strong>Admin Demo</strong>
             <span>admin / admin123</span>
           </button>
-          <button type="button" class="demo-chip" id="fillStaffBtn">
-            <strong>Pharmacy Staff</strong>
+          <button type="button" id="fillStaffBtn" class="demo-chip">
+            <strong>Staff Demo</strong>
             <span>staff / staff123</span>
           </button>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
   <script src="js/store.js"></script>
   <script src="js/login.js"></script>

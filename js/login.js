@@ -1,92 +1,70 @@
-/* Login Page Controller — index.html */
-(function () {
-  "use strict";
 
-  if (window.PharmaStore.getSession()) {
-    window.location.href = "dashboard.html";
+if (PharmaStore.getSession()) {
+  window.location.href = "dashboard.html";
+}
+
+let role = "Admin";
+const adminBtn = document.getElementById("roleAdminBtn");
+const staffBtn = document.getElementById("roleStaffBtn");
+const userBox = document.getElementById("username");
+const passBox = document.getElementById("password");
+const showBtn = document.getElementById("togglePassword");
+const errBox = document.getElementById("loginError");
+
+function changeRole(newRole) {
+  role = newRole;
+  adminBtn.classList.toggle("active", newRole === "Admin");
+  staffBtn.classList.toggle("active", newRole === "Staff");
+  errBox.classList.add("hidden");
+}
+
+adminBtn.onclick = function () { changeRole("Admin"); };
+staffBtn.onclick = function () { changeRole("Staff"); };
+
+showBtn.onclick = function () {
+  const hidden = passBox.type === "password";
+  passBox.type = hidden ? "text" : "password";
+  showBtn.textContent = hidden ? "Hide" : "Show";
+};
+
+document.getElementById("fillAdminBtn").onclick = function () {
+  changeRole("Admin");
+  userBox.value = "admin";
+  passBox.value = "admin123";
+};
+
+document.getElementById("fillStaffBtn").onclick = function () {
+  changeRole("Staff");
+  userBox.value = "staff";
+  passBox.value = "staff123";
+};
+
+document.getElementById("loginForm").onsubmit = function (e) {
+  e.preventDefault();
+  const uName = userBox.value.trim().toLowerCase();
+  const uPass = passBox.value;
+  const db = PharmaStore.loadDB();
+  let found = null;
+
+  for (let i = 0; i < db.users.length; i++) {
+    if (db.users[i].username.toLowerCase() === uName && db.users[i].password === uPass) {
+      found = db.users[i];
+      break;
+    }
+  }
+
+  if (!found) {
+    errBox.textContent = "Invalid username or password.";
+    errBox.classList.remove("hidden");
     return;
   }
 
-  let selectedRole = "Admin";
-
-  const roleAdminBtn = document.getElementById("roleAdminBtn");
-  const roleStaffBtn = document.getElementById("roleStaffBtn");
-  const usernameInput = document.getElementById("username");
-  const passwordInput = document.getElementById("password");
-  const togglePwdBtn = document.getElementById("togglePassword");
-  const loginForm = document.getElementById("loginForm");
-  const loginError = document.getElementById("loginError");
-  const fillAdminBtn = document.getElementById("fillAdminBtn");
-  const fillStaffBtn = document.getElementById("fillStaffBtn");
-
-  function setRole(role) {
-    selectedRole = role;
-    roleAdminBtn.classList.toggle("active", role === "Admin");
-    roleStaffBtn.classList.toggle("active", role === "Staff");
-    hideError();
+  if (found.role !== role) {
+    errBox.textContent = "Wrong role selected. Switch to " + found.role + ".";
+    errBox.classList.remove("hidden");
+    return;
   }
 
-  function showError(msg) {
-    loginError.textContent = msg;
-    loginError.classList.remove("hidden");
-  }
-
-  function hideError() {
-    loginError.textContent = "";
-    loginError.classList.add("hidden");
-  }
-
-  roleAdminBtn.addEventListener("click", function () { setRole("Admin"); });
-  roleStaffBtn.addEventListener("click", function () { setRole("Staff"); });
-
-  togglePwdBtn.addEventListener("click", function () {
-    const isPassword = passwordInput.type === "password";
-    passwordInput.type = isPassword ? "text" : "password";
-    togglePwdBtn.textContent = isPassword ? "Hide" : "Show";
-  });
-
-  fillAdminBtn.addEventListener("click", function () {
-    setRole("Admin");
-    usernameInput.value = "admin";
-    passwordInput.value = "admin123";
-    usernameInput.focus();
-  });
-
-  fillStaffBtn.addEventListener("click", function () {
-    setRole("Staff");
-    usernameInput.value = "staff";
-    passwordInput.value = "staff123";
-    usernameInput.focus();
-  });
-
-  loginForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-    hideError();
-
-    const username = usernameInput.value.trim().toLowerCase();
-    const password = passwordInput.value;
-
-    if (!username || !password) {
-      showError("Please enter both username and password.");
-      return;
-    }
-
-    const db = window.PharmaStore.loadDB();
-    const matched = db.users.find(function (u) {
-      return u.username.toLowerCase() === username && u.password === password;
-    });
-
-    if (!matched) {
-      showError("Invalid username or password. Try the quick demo buttons below.");
-      return;
-    }
-
-    if (matched.role !== selectedRole) {
-      showError("This account belongs to the " + matched.role + " role. Switch the role tab above.");
-      return;
-    }
-
-    window.PharmaStore.setSession(matched);
-    window.location.href = "dashboard.html";
-  });
-})();
+  PharmaStore.setSession(found);
+  window.location.href = "dashboard.html";
+};

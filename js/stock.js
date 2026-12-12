@@ -1,188 +1,130 @@
-/* Stock In / Out Controller — stock.html */
-(function () {
-  "use strict";
 
-  const Store = window.PharmaStore;
-  const Layout = window.PharmaLayout;
-  if (!Layout) return;
+let ledgerFilter = "all";
+const inMed = document.getElementById("stockInMedicine");
+const outMed = document.getElementById("stockOutMedicine");
+const inQty = document.getElementById("stockInQty");
+const outQty = document.getElementById("stockOutQty");
 
-  let ledgerFilter = "all";
-  const stockInMed = document.getElementById("stockInMedicine");
-  const stockOutMed = document.getElementById("stockOutMedicine");
-  const stockInQty = document.getElementById("stockInQty");
-  const stockOutQty = document.getElementById("stockOutQty");
+document.getElementById("stockInDate").value = PharmaStore.todayISO();
+document.getElementById("stockOutDate").value = PharmaStore.todayISO();
 
-  document.getElementById("stockInDate").value = Store.todayISO();
-  document.getElementById("stockOutDate").value = Store.todayISO();
+function updatePreviews() {
+  const db = PharmaStore.loadDB();
+  const m1 = db.medicines.find(function (m) { return m.id === inMed.value; });
+  const q1 = parseInt(inQty.value, 10) || 0;
+  document.getElementById("stockInPreview").value = m1 ? m1.quantity + " + " + q1 + " = " + (m1.quantity + q1) + " units" : "";
 
-  function renderDropdowns() {
-    const db = Store.loadDB();
-    const medOptions = db.medicines.map(function (m) {
-      return '<option value="' + Store.escapeHtml(m.id) + '">' + Store.escapeHtml(m.name) + ' (Stock: ' + m.quantity + ')</option>';
-    }).join("");
-
-    const sources = db.entities.filter(function (e) { return e.type === "Source"; });
-    const destinations = db.entities.filter(function (e) { return e.type === "Destination"; });
-
-    stockInMed.innerHTML = medOptions;
-    stockOutMed.innerHTML = medOptions;
-
-    document.getElementById("stockInSupplier").innerHTML = sources.map(function (e) {
-      return '<option value="' + Store.escapeHtml(e.id) + '">' + Store.escapeHtml(e.name) + '</option>';
-    }).join("");
-
-    document.getElementById("stockOutDestination").innerHTML = destinations.map(function (e) {
-      return '<option value="' + Store.escapeHtml(e.id) + '">' + Store.escapeHtml(e.name) + '</option>';
-    }).join("");
-
-    updatePreviews();
+  const m2 = db.medicines.find(function (m) { return m.id === outMed.value; });
+  const q2 = parseInt(outQty.value, 10) || 0;
+  if (m2) {
+    const left = m2.quantity - q2;
+    document.getElementById("stockOutPreview").value = left < 0 ? "Insufficient stock (" + m2.quantity + " left)" : m2.quantity + " - " + q2 + " = " + left + " units";
   }
+}
 
-  function updatePreviews() {
-    const db = Store.loadDB();
-    const inM = db.medicines.find(function (m) { return m.id === stockInMed.value; });
-    const inQ = parseInt(stockInQty.value, 10) || 0;
-    document.getElementById("stockInPreview").value = inM
-      ? inM.quantity + " + " + inQ + " = " + (inM.quantity + inQ) + " units"
-      : "";
+function renderStockPage() {
+  const db = PharmaStore.loadDB();
+  inMed.innerHTML = db.medicines.map(function (m) { return '<option value="' + m.id + '">' + m.name + ' (Stock: ' + m.quantity + ')</option>'; }).join("");
+  outMed.innerHTML = inMed.innerHTML;
 
-    const outM = db.medicines.find(function (m) { return m.id === stockOutMed.value; });
-    const outQ = parseInt(stockOutQty.value, 10) || 0;
-    if (outM) {
-      const rem = outM.quantity - outQ;
-      document.getElementById("stockOutPreview").value = rem < 0
-        ? "Insufficient stock (" + outM.quantity + " available)"
-        : outM.quantity + " - " + outQ + " = " + rem + " units";
-    } else {
-      document.getElementById("stockOutPreview").value = "";
-    }
+  document.getElementById("stockInSupplier").innerHTML = db.entities
+    .filter(function (e) { return e.type === "Source"; })
+    .map(function (e) { return '<option value="' + e.id + '">' + e.name + '</option>'; }).join("");
+
+  document.getElementById("stockOutDestination").innerHTML = db.entities
+    .filter(function (e) { return e.type === "Destination"; })
+    .map(function (e) { return '<option value="' + e.id + '">' + e.name + '</option>'; }).join("");
+
+  updatePreviews();
+
+  const rows = PharmaStore.getAllLedgerEntries(db).filter(function (r) { return ledgerFilter === "all" || r.type === ledgerFilter; });
+  let html = "";
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const med = db.medicines.find(function (m) { return m.id === r.medicineId; });
+    const ent = db.entities.find(function (e) { return e.id === r.entityId; });
+    const badge = r.type === "IN" ? "badge-success" : "badge-warning";
+    html += '<tr><td>' + r.id + '</td><td><span class="badge ' + badge + '">' + (r.type === "IN" ? "Stock In" : "Stock Out") + '</span></td>' +
+            '<td>' + r.date + '</td><td><strong>' + (med ? med.name : r.medicineId) + '</strong></td><td>' + (ent ? ent.name : r.entityId) + '</td>' +
+            '<td>' + (r.type === "IN" ? "+" : "-") + r.quantity + '</td><td>' + r.balanceAfter + ' units</td><td>' + r.loggedBy + '</td></tr>';
   }
+  document.getElementById("ledgerTableBody").innerHTML = html || '<tr><td colspan="8" class="empty-state">No transactions recorded.</td></tr>';
+}
 
-  function renderLedger() {
-    const db = Store.loadDB();
-    const entries = Store.getAllLedgerEntries(db).filter(function (row) {
-      return ledgerFilter === "all" || row.type === ledgerFilter;
-    });
-    const tbody = document.getElementById("ledgerTableBody");
+inMed.onchange = updatePreviews;
+inQty.oninput = updatePreviews;
+outMed.onchange = updatePreviews;
+outQty.oninput = updatePreviews;
 
-    if (entries.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No stock transactions recorded.</td></tr>';
-      return;
-    }
+document.getElementById("ledgerFilterPills").onclick = function (e) {
+  if (!e.target.dataset.ledger) return;
+  ledgerFilter = e.target.dataset.ledger;
+  const pills = document.querySelectorAll("#ledgerFilterPills .pill");
+  for (let i = 0; i < pills.length; i++) pills[i].classList.toggle("active", pills[i] === e.target);
+  renderStockPage();
+};
 
-    tbody.innerHTML = entries.map(function (row) {
-      const med = db.medicines.find(function (m) { return m.id === row.medicineId; });
-      const ent = db.entities.find(function (e) { return e.id === row.entityId; });
-      const badgeClass = row.type === "IN" ? "badge-success" : "badge-warning";
-      const label = row.type === "IN" ? "Stock In" : "Stock Out";
-      return (
-        '<tr>' +
-          '<td>' + Store.escapeHtml(row.id) + '</td>' +
-          '<td><span class="badge ' + badgeClass + '">' + label + '</span></td>' +
-          '<td>' + Store.escapeHtml(row.date) + '</td>' +
-          '<td><strong>' + Store.escapeHtml(med ? med.name : row.medicineId) + '</strong></td>' +
-          '<td>' + Store.escapeHtml(ent ? ent.name : row.entityId) + '</td>' +
-          '<td>' + (row.type === "IN" ? "+" : "-") + row.quantity + '</td>' +
-          '<td>' + row.balanceAfter + ' units</td>' +
-          '<td>' + Store.escapeHtml(row.loggedBy) + '</td>' +
-        '</tr>'
-      );
-    }).join("");
-  }
+document.getElementById("stockInForm").onsubmit = function (e) {
+  e.preventDefault();
+  const db = PharmaStore.loadDB();
+  const med = db.medicines.find(function (m) { return m.id === inMed.value; });
+  const qty = parseInt(inQty.value, 10);
+  if (!med || qty <= 0) return;
 
-  function renderAll() {
-    renderDropdowns();
-    renderLedger();
-  }
-
-  [stockInMed, stockInQty, stockOutMed, stockOutQty].forEach(function (el) {
-    el.addEventListener("input", updatePreviews);
-    el.addEventListener("change", updatePreviews);
+  med.quantity += qty;
+  db.stockIn.push({
+    id: "IN-" + (1001 + db.stockIn.length),
+    medicineId: med.id,
+    entityId: document.getElementById("stockInSupplier").value,
+    quantity: qty,
+    date: document.getElementById("stockInDate").value,
+    balanceAfter: med.quantity,
+    loggedBy: PharmaLayout.session.name
   });
 
-  document.getElementById("ledgerFilterPills").addEventListener("click", function (e) {
-    const pill = e.target.closest(".pill");
-    if (!pill) return;
-    ledgerFilter = pill.dataset.ledger;
-    document.querySelectorAll("#ledgerFilterPills .pill").forEach(function (p) {
-      p.classList.toggle("active", p === pill);
-    });
-    renderLedger();
-  });
+  PharmaStore.saveDB(db);
+  inQty.value = "";
+  PharmaLayout.updateAlertBadges();
+  renderStockPage();
+  PharmaLayout.showToast("Added +" + qty + " units to " + med.name);
+};
 
-  document.getElementById("stockInForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    const db = Store.loadDB();
-    const medId = stockInMed.value;
-    const entityId = document.getElementById("stockInSupplier").value;
-    const qty = parseInt(stockInQty.value, 10);
-    const date = document.getElementById("stockInDate").value || Store.todayISO();
+document.getElementById("stockOutForm").onsubmit = function (e) {
+  e.preventDefault();
+  const db = PharmaStore.loadDB();
+  const med = db.medicines.find(function (m) { return m.id === outMed.value; });
+  const qty = parseInt(outQty.value, 10);
+  if (!med || qty <= 0) return;
 
-    const med = db.medicines.find(function (m) { return m.id === medId; });
-    if (!med || !qty || qty <= 0) return;
-
-    med.quantity += qty;
-    db.stockIn.push({
-      id: "IN-" + (1001 + db.stockIn.length),
-      medicineId: medId,
-      entityId: entityId,
-      quantity: qty,
-      date: date,
-      balanceAfter: med.quantity,
-      loggedBy: Layout.session.name
-    });
-
-    Store.saveDB(db);
-    stockInQty.value = "";
-    Layout.updateAlertBadges();
-    renderAll();
-    Layout.showToast("Added +" + qty + " units to " + med.name + ". New balance: " + med.quantity);
-  });
-
-  document.getElementById("stockOutForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    const db = Store.loadDB();
-    const medId = stockOutMed.value;
-    const entityId = document.getElementById("stockOutDestination").value;
-    const qty = parseInt(stockOutQty.value, 10);
-    const date = document.getElementById("stockOutDate").value || Store.todayISO();
-
-    const med = db.medicines.find(function (m) { return m.id === medId; });
-    if (!med || !qty || qty <= 0) return;
-
-    if (qty > med.quantity) {
-      Layout.showToast("Cannot issue " + qty + " units. Only " + med.quantity + " available.");
-      return;
-    }
-
-    med.quantity -= qty;
-    db.stockOut.push({
-      id: "OUT-" + (2001 + db.stockOut.length),
-      medicineId: medId,
-      entityId: entityId,
-      quantity: qty,
-      date: date,
-      balanceAfter: med.quantity,
-      loggedBy: Layout.session.name
-    });
-
-    Store.saveDB(db);
-    stockOutQty.value = "";
-    Layout.updateAlertBadges();
-    renderAll();
-    Layout.showToast("Issued -" + qty + " units of " + med.name + ". Remaining: " + med.quantity);
-  });
-
-  Layout.initLayout(renderAll);
-  renderAll();
-
-  // Support ?restock=M002 deep-link from Dashboard / Alerts pages
-  const params = new URLSearchParams(window.location.search);
-  const restockId = params.get("restock");
-  if (restockId) {
-    stockInMed.value = restockId;
-    stockInQty.value = 50;
-    updatePreviews();
-    stockInQty.focus();
+  if (qty > med.quantity) {
+    PharmaLayout.showToast("Insufficient stock! Only " + med.quantity + " units available.");
+    return;
   }
-})();
+
+  med.quantity -= qty;
+  db.stockOut.push({
+    id: "OUT-" + (2001 + db.stockOut.length),
+    medicineId: med.id,
+    entityId: document.getElementById("stockOutDestination").value,
+    quantity: qty,
+    date: document.getElementById("stockOutDate").value,
+    balanceAfter: med.quantity,
+    loggedBy: PharmaLayout.session.name
+  });
+
+  PharmaStore.saveDB(db);
+  outQty.value = "";
+  PharmaLayout.updateAlertBadges();
+  renderStockPage();
+  PharmaLayout.showToast("Issued -" + qty + " units of " + med.name);
+};
+
+PharmaLayout.initLayout(renderStockPage);
+renderStockPage();
+
+const restockId = new URLSearchParams(window.location.search).get("restock");
+if (restockId) {
+  inMed.value = restockId;
+  inQty.value = 50;
+  updatePreviews();
+}

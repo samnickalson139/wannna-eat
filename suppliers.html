@@ -3,134 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Suppliers & Destinations | PharmaStock</title>
+  <title>PharmaStock — Suppliers & Destinations</title>
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
-<body class="app-body">
-  <div class="app-layout">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-brand">
-        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M12 2v20M2 12h20" stroke-linecap="round"></path>
-          <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-        </svg>
+<body>
+<div class="app-layout">
+
+  <div id="sidebar" class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">&#9769;</div>
+      <div>
+        <span class="brand-name">PharmaStock</span>
+        <span class="brand-sub">Medicine Inventory</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><span>Dashboard</span></a>
+      <a href="inventory.html" class="nav-item"><span>Medicine Inventory</span></a>
+      <a href="stock.html" class="nav-item"><span>Stock In / Out</span></a>
+      <a href="alerts.html" class="nav-item"><span>Smart Alerts</span><span id="sidebarAlertCount" class="nav-badge">0</span></a>
+      <a href="suppliers.html" class="nav-item active"><span>Suppliers &amp; Destinations</span></a>
+      <a href="reports.html" class="nav-item"><span>Admin Reports</span><span class="admin-tag">Admin</span></a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div id="userAvatar" class="user-avatar">U</div>
+        <div class="user-meta">
+          <strong id="userDisplayName">User</strong>
+          <span id="userRoleLabel">Role</span>
+        </div>
+      </div>
+      <button type="button" id="logoutBtn" class="btn btn-outline-light btn-sm btn-block">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="main-column">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="menuToggle" class="menu-toggle">&#9776;</button>
         <div>
-          <span class="brand-name">PharmaStock</span>
-          <span class="brand-sub">Medicine Inventory</span>
+          <h1 class="page-title">Suppliers & Destinations</h1>
+          <p class="page-subtitle">Track medicine sources and hospital dispensing locations</p>
         </div>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Main Navigation">
-        <a href="dashboard.html" class="nav-item"><span class="nav-label">Dashboard</span></a>
-        <a href="inventory.html" class="nav-item"><span class="nav-label">Medicine Inventory</span></a>
-        <a href="stock.html" class="nav-item"><span class="nav-label">Stock In / Out</span></a>
-        <a href="alerts.html" class="nav-item"><span class="nav-label">Smart Alerts</span><span class="nav-badge" id="sidebarAlertCount">0</span></a>
-        <a href="suppliers.html" class="nav-item active"><span class="nav-label">Suppliers &amp; Destinations</span></a>
-        <a href="reports.html" class="nav-item"><span class="nav-label">Admin Reports</span><span class="admin-tag">Admin</span></a>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="user-card">
-          <div class="user-avatar" id="userAvatar">U</div>
-          <div class="user-meta">
-            <strong id="userDisplayName">User</strong>
-            <span id="userRoleLabel">Role</span>
-          </div>
-        </div>
-        <button type="button" class="btn btn-outline-light btn-sm btn-block" id="logoutBtn">Sign Out</button>
+      <div class="topbar-right">
+        <form id="globalSearchForm" class="search-box">
+          <input type="text" id="globalSearch" placeholder="Search medicines, batches...">
+        </form>
+        <a href="alerts.html" class="icon-btn" title="Smart Alerts">
+          <span>&#128276;</span>
+          <span id="bellAlertCount" class="bell-badge">0</span>
+        </a>
+        <button type="button" id="resetDemoBtn" class="btn btn-secondary btn-sm">Reset Demo</button>
       </div>
-    </aside>
+    </div>
 
-    <div class="main-column">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+    <div class="content-area">
+      <div class="panel-card">
+        <div class="panel-header">
           <div>
-            <h1 class="page-title">Suppliers & Destinations</h1>
-            <p class="page-subtitle">End-to-end traceability of medicine sources and dispensing units</p>
+            <h2>Suppliers &amp; Dispensing Destinations</h2>
+            <p>Verified wholesale sources and internal hospital wards/counters</p>
           </div>
+          <button type="button" id="addEntityBtn" class="btn btn-primary btn-sm">+ Add Entry</button>
         </div>
-
-        <div class="topbar-right">
-          <form class="search-box" id="globalSearchForm">
-            <input type="search" id="globalSearch" placeholder="Search medicines, batches...">
-          </form>
-          <a href="alerts.html" class="icon-btn" aria-label="View smart alerts">
-            <svg class="bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-            </svg>
-            <span class="bell-badge" id="bellAlertCount">0</span>
-          </a>
-          <button type="button" class="btn btn-secondary btn-sm" id="resetDemoBtn">Reset Demo</button>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Contact / Location</th>
+                <th>Linked Activity</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="entitiesTableBody"></tbody>
+          </table>
         </div>
-      </header>
-
-      <main class="content-area">
-        <article class="panel-card">
-          <div class="panel-header wrap-header">
-            <div>
-              <h2>Suppliers &amp; Destinations Directory</h2>
-              <p>Verified medicine sources and dispensing destinations for batch traceability</p>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="addEntityBtn">+ Add Supplier / Destination</button>
-          </div>
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Entity ID</th>
-                  <th>Name</th>
-                  <th>Type</th>
-                  <th>Contact Details</th>
-                  <th>Linked Movements</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="entitiesTableBody"></tbody>
-            </table>
-          </div>
-        </article>
-      </main>
-    </div>
-  </div>
-
-  <div class="modal-backdrop hidden" id="entityModal" role="dialog" aria-modal="true" aria-labelledby="entityModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="entityModalTitle">Add Supplier or Destination</h2>
-        <button type="button" class="modal-close" id="closeEntityModal" aria-label="Close modal">&times;</button>
       </div>
-      <form id="entityForm" class="stacked-form">
-        <div class="form-group">
-          <label for="entityName">Organization / Department Name</label>
-          <input type="text" id="entityName" placeholder="e.g. MedPlus Wholesale Distributors" required>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="entityType">Entity Type</label>
-            <select id="entityType" required>
-              <option value="Source">Source (Supplier)</option>
-              <option value="Destination">Destination (Ward / Counter)</option>
-            </select>
+
+      <div id="entityModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>Add Supplier or Destination</h2>
+            <button type="button" id="closeEntityModal" class="modal-close">&times;</button>
           </div>
-          <div class="form-group">
-            <label for="entityContact">Contact Details</label>
-            <input type="text" id="entityContact" placeholder="Phone or email" required>
-          </div>
+          <form id="entityForm" class="stacked-form">
+            <div class="form-group">
+              <label for="entityName">Name</label>
+              <input type="text" id="entityName" required>
+            </div>
+            <div class="form-group">
+              <label for="entityType">Type</label>
+              <select id="entityType">
+                <option value="Source">Source (Supplier)</option>
+                <option value="Destination">Destination (Ward / Counter)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="entityContact">Contact / Extension</label>
+              <input type="text" id="entityContact" required>
+            </div>
+            <div class="modal-footer">
+              <button type="button" id="cancelEntityModal" class="btn btn-secondary">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Entry</button>
+            </div>
+          </form>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" id="cancelEntityModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Entity</button>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
-  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/store.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/suppliers.js"></script>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/suppliers.js"></script>
 </body>
 </html>

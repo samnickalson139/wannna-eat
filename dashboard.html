@@ -3,161 +3,155 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Overview | PharmaStock</title>
+  <title>PharmaStock — Dashboard Overview</title>
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
-<body class="app-body">
-  <div class="app-layout">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-brand">
-        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M12 2v20M2 12h20" stroke-linecap="round"></path>
-          <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-        </svg>
-        <div>
-          <span class="brand-name">PharmaStock</span>
-          <span class="brand-sub">Medicine Inventory</span>
+<body>
+<div class="app-layout">
+
+  <div id="sidebar" class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">&#9769;</div>
+      <div>
+        <span class="brand-name">PharmaStock</span>
+        <span class="brand-sub">Medicine Inventory</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item active"><span>Dashboard</span></a>
+      <a href="inventory.html" class="nav-item"><span>Medicine Inventory</span></a>
+      <a href="stock.html" class="nav-item"><span>Stock In / Out</span></a>
+      <a href="alerts.html" class="nav-item"><span>Smart Alerts</span><span id="sidebarAlertCount" class="nav-badge">0</span></a>
+      <a href="suppliers.html" class="nav-item"><span>Suppliers &amp; Destinations</span></a>
+      <a href="reports.html" class="nav-item"><span>Admin Reports</span><span class="admin-tag">Admin</span></a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div id="userAvatar" class="user-avatar">U</div>
+        <div class="user-meta">
+          <strong id="userDisplayName">User</strong>
+          <span id="userRoleLabel">Role</span>
         </div>
       </div>
-
-      <nav class="sidebar-nav" aria-label="Main Navigation">
-        <a href="dashboard.html" class="nav-item active"><span class="nav-label">Dashboard</span></a>
-        <a href="inventory.html" class="nav-item"><span class="nav-label">Medicine Inventory</span></a>
-        <a href="stock.html" class="nav-item"><span class="nav-label">Stock In / Out</span></a>
-        <a href="alerts.html" class="nav-item"><span class="nav-label">Smart Alerts</span><span class="nav-badge" id="sidebarAlertCount">0</span></a>
-        <a href="suppliers.html" class="nav-item"><span class="nav-label">Suppliers &amp; Destinations</span></a>
-        <a href="reports.html" class="nav-item"><span class="nav-label">Admin Reports</span><span class="admin-tag">Admin</span></a>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="user-card">
-          <div class="user-avatar" id="userAvatar">U</div>
-          <div class="user-meta">
-            <strong id="userDisplayName">User</strong>
-            <span id="userRoleLabel">Role</span>
-          </div>
-        </div>
-        <button type="button" class="btn btn-outline-light btn-sm btn-block" id="logoutBtn">Sign Out</button>
-      </div>
-    </aside>
-
-    <div class="main-column">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
-          <div>
-            <h1 class="page-title">Dashboard Overview</h1>
-            <p class="page-subtitle">Real-time pharmacy stock status, alerts, and movement logs</p>
-          </div>
-        </div>
-
-        <div class="topbar-right">
-          <form class="search-box" id="globalSearchForm">
-            <input type="search" id="globalSearch" placeholder="Search medicines, batches...">
-          </form>
-          <a href="alerts.html" class="icon-btn" aria-label="View smart alerts">
-            <svg class="bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-            </svg>
-            <span class="bell-badge" id="bellAlertCount">0</span>
-          </a>
-          <button type="button" class="btn btn-secondary btn-sm" id="resetDemoBtn">Reset Demo</button>
-        </div>
-      </header>
-
-      <main class="content-area">
-        <div id="criticalBanner" class="warning-banner hidden">
-          <div class="warning-banner-text">
-            <strong>Attention Required:</strong>
-            <span id="criticalBannerMsg">Some medicines require immediate restocking or expiry review.</span>
-          </div>
-          <a href="alerts.html" class="btn btn-warning btn-sm">View Alerts</a>
-        </div>
-
-        <div class="kpi-grid">
-          <article class="kpi-card kpi-teal">
-            <span class="kpi-label">Total Medicines</span>
-            <strong class="kpi-value" id="kpiTotalMeds">0</strong>
-            <span class="kpi-sub" id="kpiTotalUnits">0 total units in stock</span>
-          </article>
-          <article class="kpi-card kpi-amber">
-            <span class="kpi-label">Low / Out of Stock</span>
-            <strong class="kpi-value" id="kpiLowStock">0</strong>
-            <span class="kpi-sub">Below reorder threshold</span>
-          </article>
-          <article class="kpi-card kpi-red">
-            <span class="kpi-label">Expiring / Expired</span>
-            <strong class="kpi-value" id="kpiExpiring">0</strong>
-            <span class="kpi-sub">Within 90 days or past expiry</span>
-          </article>
-          <article class="kpi-card kpi-emerald">
-            <span class="kpi-label">Inventory Value</span>
-            <strong class="kpi-value" id="kpiTotalValue">&#8377;0</strong>
-            <span class="kpi-sub">Calculated from live unit prices</span>
-          </article>
-        </div>
-
-        <div class="overview-grid">
-          <article class="panel-card">
-            <div class="panel-header">
-              <div>
-                <h2>Stock Distribution by Category</h2>
-                <p>Live available units grouped by therapeutic category</p>
-              </div>
-              <a href="inventory.html" class="btn btn-primary btn-sm">Manage Inventory</a>
-            </div>
-            <div class="chart-wrap">
-              <canvas id="categoryChart" width="600" height="260" aria-label="Stock distribution by category chart"></canvas>
-            </div>
-          </article>
-
-          <article class="panel-card">
-            <div class="panel-header">
-              <div>
-                <h2>Recent Stock Movements</h2>
-                <p>Latest incoming deliveries and outgoing issues</p>
-              </div>
-              <a href="stock.html" class="btn btn-secondary btn-sm">Open Logs</a>
-            </div>
-            <ul class="activity-list" id="recentActivityList"></ul>
-          </article>
-        </div>
-
-        <article class="panel-card">
-          <div class="panel-header">
-            <div>
-              <h2>Priority Stock Watchlist</h2>
-              <p>Medicines needing immediate restock or expiry attention</p>
-            </div>
-            <a href="inventory.html" class="btn btn-secondary btn-sm">View Full Inventory</a>
-          </div>
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Medicine</th>
-                  <th>Batch No.</th>
-                  <th>Category</th>
-                  <th>Stock Level</th>
-                  <th>Expiry Date</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="watchlistTableBody"></tbody>
-            </table>
-          </div>
-        </article>
-      </main>
+      <button type="button" id="logoutBtn" class="btn btn-outline-light btn-sm btn-block">Sign Out</button>
     </div>
   </div>
 
-  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  <div class="main-column">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="menuToggle" class="menu-toggle">&#9776;</button>
+        <div>
+          <h1 class="page-title">Dashboard Overview</h1>
+          <p class="page-subtitle">Real-time pharmacy stock status, alerts, and movement logs</p>
+        </div>
+      </div>
 
-  <script src="js/store.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/dashboard.js"></script>
+      <div class="topbar-right">
+        <form id="globalSearchForm" class="search-box">
+          <input type="text" id="globalSearch" placeholder="Search medicines, batches...">
+        </form>
+        <a href="alerts.html" class="icon-btn" title="Smart Alerts">
+          <span>&#128276;</span>
+          <span id="bellAlertCount" class="bell-badge">0</span>
+        </a>
+        <button type="button" id="resetDemoBtn" class="btn btn-secondary btn-sm">Reset Demo</button>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <div id="criticalBanner" class="warning-banner hidden">
+        <div class="warning-banner-text">
+          <strong>Attention Required:</strong> <span id="criticalBannerMsg"></span>
+        </div>
+        <a href="alerts.html" class="btn btn-warning btn-sm">View Alerts</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-teal">
+          <span class="kpi-label">Total Medicines</span>
+          <strong id="kpiTotalMeds" class="kpi-value">0</strong>
+          <span id="kpiTotalUnits" class="kpi-sub">0 total units in stock</span>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <span class="kpi-label">Low / Out of Stock</span>
+          <strong id="kpiLowStock" class="kpi-value">0</strong>
+          <span class="kpi-sub">Below reorder threshold</span>
+        </div>
+        <div class="kpi-card kpi-red">
+          <span class="kpi-label">Expiring / Expired</span>
+          <strong id="kpiExpiring" class="kpi-value">0</strong>
+          <span class="kpi-sub">Within 90 days or past expiry</span>
+        </div>
+        <div class="kpi-card kpi-emerald">
+          <span class="kpi-label">Inventory Value</span>
+          <strong id="kpiTotalValue" class="kpi-value">₹0.00</strong>
+          <span class="kpi-sub">Calculated from live unit prices</span>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Stock Distribution by Category</h2>
+              <p>Live available units grouped by therapeutic category</p>
+            </div>
+            <a href="inventory.html" class="btn btn-primary btn-sm">Manage Inventory</a>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="categoryChart" width="560" height="240"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Recent Stock Movements</h2>
+              <p>Latest incoming deliveries and outgoing issues</p>
+            </div>
+            <a href="stock.html" class="btn btn-secondary btn-sm">Open Logs</a>
+          </div>
+          <ul id="recentActivityList" class="activity-list"></ul>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Priority Stock Watchlist</h2>
+            <p>Medicines needing immediate restock or expiry attention</p>
+          </div>
+          <a href="alerts.html" class="btn btn-secondary btn-sm">All Alerts</a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Batch No.</th>
+                <th>Category</th>
+                <th>Stock Level</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="watchlistTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/dashboard.js"></script>
 </body>
 </html>
